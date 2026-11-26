@@ -1,0 +1,18 @@
+[
+  {
+    "id": "join_again",
+    "op": "join",
+    "data": {
+      "subscription": "alerts",
+      "member": "ana"
+    }
+  },
+  {
+    "id": "retire_unknown",
+    "op": "retire",
+    "data": {
+      "subscription": "alerts",
+      "member": "sam"
+    }
+  }
+]

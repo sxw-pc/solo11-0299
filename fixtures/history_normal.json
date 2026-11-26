@@ -1,0 +1,117 @@
+[
+  {
+    "id": "p_w",
+    "op": "partition",
+    "data": {
+      "partition": "west"
+    }
+  },
+  {
+    "id": "p_e",
+    "op": "partition",
+    "data": {
+      "partition": "east"
+    }
+  },
+  {
+    "id": "filter1",
+    "op": "filter",
+    "data": {
+      "subscription": "alerts",
+      "version": 1,
+      "any": [
+        {
+          "kind": "safety"
+        }
+      ]
+    }
+  },
+  {
+    "id": "filter2",
+    "op": "filter",
+    "data": {
+      "subscription": "alerts",
+      "version": 2,
+      "any": [
+        {
+          "kind": "maintenance"
+        },
+        {
+          "kind": "safety"
+        }
+      ]
+    }
+  },
+  {
+    "id": "alarm_w",
+    "op": "publish",
+    "data": {
+      "partition": "west",
+      "offset": 1,
+      "headers": {
+        "kind": "safety"
+      },
+      "payload": {
+        "notice": "alarm_w"
+      }
+    }
+  },
+  {
+    "id": "maintenance_w",
+    "op": "publish",
+    "data": {
+      "partition": "west",
+      "offset": 2,
+      "headers": {
+        "kind": "maintenance"
+      },
+      "payload": {
+        "notice": "maintenance_w"
+      }
+    }
+  },
+  {
+    "id": "routine_w",
+    "op": "publish",
+    "data": {
+      "partition": "west",
+      "offset": 4,
+      "headers": {
+        "kind": "routine"
+      },
+      "payload": {
+        "notice": "routine_w"
+      }
+    }
+  },
+  {
+    "id": "alarm_e",
+    "op": "publish",
+    "data": {
+      "partition": "east",
+      "offset": 1,
+      "headers": {
+        "kind": "safety"
+      },
+      "payload": {
+        "notice": "alarm_e"
+      }
+    }
+  },
+  {
+    "id": "w4",
+    "op": "seal",
+    "data": {
+      "partition": "west",
+      "sealed": 4
+    }
+  },
+  {
+    "id": "e1",
+    "op": "seal",
+    "data": {
+      "partition": "east",
+      "sealed": 1
+    }
+  }
+]

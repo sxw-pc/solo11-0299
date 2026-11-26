@@ -1,0 +1,21 @@
+[
+  {
+    "id": "gap_over_event",
+    "op": "gap",
+    "data": {
+      "partition": "west",
+      "lo": 1,
+      "hi": 2,
+      "reason": "vacant"
+    }
+  },
+  {
+    "id": "stale_filter",
+    "op": "filter",
+    "data": {
+      "subscription": "alerts",
+      "version": 1,
+      "any": []
+    }
+  }
+]

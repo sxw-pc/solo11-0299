@@ -1,0 +1,28 @@
+[
+  {
+    "id": "change",
+    "op": "open_migration",
+    "data": {
+      "subscription": "alerts",
+      "previous": 1,
+      "target": 2,
+      "scope": {
+        "west": {
+          "generation": 2,
+          "sealed": 4
+        },
+        "east": {
+          "generation": 1,
+          "sealed": 1
+        }
+      }
+    }
+  },
+  {
+    "id": "cancel_change",
+    "op": "cancel_migration",
+    "data": {
+      "job": "change"
+    }
+  }
+]

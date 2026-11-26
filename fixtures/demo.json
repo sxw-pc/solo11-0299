@@ -1,0 +1,341 @@
+[
+  {
+    "id": "p_w",
+    "op": "partition",
+    "data": {
+      "partition": "west"
+    }
+  },
+  {
+    "id": "p_e",
+    "op": "partition",
+    "data": {
+      "partition": "east"
+    }
+  },
+  {
+    "id": "filter1",
+    "op": "filter",
+    "data": {
+      "subscription": "alerts",
+      "version": 1,
+      "any": [
+        {
+          "kind": "safety"
+        }
+      ]
+    }
+  },
+  {
+    "id": "filter2",
+    "op": "filter",
+    "data": {
+      "subscription": "alerts",
+      "version": 2,
+      "any": [
+        {
+          "kind": "maintenance"
+        },
+        {
+          "kind": "safety"
+        }
+      ]
+    }
+  },
+  {
+    "id": "alarm_w",
+    "op": "publish",
+    "data": {
+      "partition": "west",
+      "offset": 1,
+      "headers": {
+        "kind": "safety"
+      },
+      "payload": {
+        "notice": "alarm_w"
+      }
+    }
+  },
+  {
+    "id": "maintenance_w",
+    "op": "publish",
+    "data": {
+      "partition": "west",
+      "offset": 2,
+      "headers": {
+        "kind": "maintenance"
+      },
+      "payload": {
+        "notice": "maintenance_w"
+      }
+    }
+  },
+  {
+    "id": "routine_w",
+    "op": "publish",
+    "data": {
+      "partition": "west",
+      "offset": 4,
+      "headers": {
+        "kind": "routine"
+      },
+      "payload": {
+        "notice": "routine_w"
+      }
+    }
+  },
+  {
+    "id": "alarm_e",
+    "op": "publish",
+    "data": {
+      "partition": "east",
+      "offset": 1,
+      "headers": {
+        "kind": "safety"
+      },
+      "payload": {
+        "notice": "alarm_e"
+      }
+    }
+  },
+  {
+    "id": "w4",
+    "op": "seal",
+    "data": {
+      "partition": "west",
+      "sealed": 4
+    }
+  },
+  {
+    "id": "e1",
+    "op": "seal",
+    "data": {
+      "partition": "east",
+      "sealed": 1
+    }
+  },
+  {
+    "id": "join_a",
+    "op": "join",
+    "data": {
+      "subscription": "alerts",
+      "member": "ana"
+    }
+  },
+  {
+    "id": "join_b",
+    "op": "join",
+    "data": {
+      "subscription": "alerts",
+      "member": "bo"
+    }
+  },
+  {
+    "id": "assign_w",
+    "op": "assign",
+    "data": {
+      "subscription": "alerts",
+      "partition": "west",
+      "member": "ana",
+      "version": 1
+    }
+  },
+  {
+    "id": "assign_e",
+    "op": "assign",
+    "data": {
+      "subscription": "alerts",
+      "partition": "east",
+      "member": "ana",
+      "version": 1
+    }
+  },
+  {
+    "id": "first_attempt",
+    "op": "claim",
+    "data": {
+      "subscription": "alerts",
+      "partition": "west",
+      "offset": 1,
+      "member": "ana",
+      "generation": 1
+    }
+  },
+  {
+    "id": "offer_w",
+    "op": "offer",
+    "data": {
+      "subscription": "alerts",
+      "partition": "west",
+      "member": "ana",
+      "generation": 1,
+      "to": "bo"
+    }
+  },
+  {
+    "id": "take_w",
+    "op": "take",
+    "data": {
+      "transfer": "offer_w",
+      "member": "bo"
+    }
+  },
+  {
+    "id": "old_ack",
+    "op": "ack",
+    "data": {
+      "attempt": "first_attempt",
+      "member": "ana",
+      "generation": 1,
+      "hash": "d9f5d919dfbc6c9ad1e12eb3636d9e47157678a701ffa5ada1b736a6c1592f11"
+    }
+  },
+  {
+    "id": "second_attempt",
+    "op": "claim",
+    "data": {
+      "subscription": "alerts",
+      "partition": "west",
+      "offset": 1,
+      "member": "bo",
+      "generation": 2
+    }
+  },
+  {
+    "id": "w_ack",
+    "op": "ack",
+    "data": {
+      "attempt": "second_attempt",
+      "member": "bo",
+      "generation": 2,
+      "hash": "d9f5d919dfbc6c9ad1e12eb3636d9e47157678a701ffa5ada1b736a6c1592f11"
+    }
+  },
+  {
+    "id": "east_attempt",
+    "op": "claim",
+    "data": {
+      "subscription": "alerts",
+      "partition": "east",
+      "offset": 1,
+      "member": "ana",
+      "generation": 1
+    }
+  },
+  {
+    "id": "e_ack",
+    "op": "ack",
+    "data": {
+      "attempt": "east_attempt",
+      "member": "ana",
+      "generation": 1,
+      "hash": "5ecbdcff0021b32d78dc7da2ecf54739699decd40d42cd6ff22fbb1f9e0158ab"
+    }
+  },
+  {
+    "id": "change",
+    "op": "open_migration",
+    "data": {
+      "subscription": "alerts",
+      "previous": 1,
+      "target": 2,
+      "scope": {
+        "west": {
+          "generation": 2,
+          "sealed": 4
+        },
+        "east": {
+          "generation": 1,
+          "sealed": 1
+        }
+      }
+    }
+  },
+  {
+    "id": "check_blocked",
+    "op": "checkpoint",
+    "data": {
+      "job": "change"
+    }
+  },
+  {
+    "id": "cert_incomplete",
+    "op": "certify",
+    "data": {
+      "checkpoint": "check_blocked"
+    }
+  },
+  {
+    "id": "prove_hole",
+    "op": "gap",
+    "data": {
+      "partition": "west",
+      "lo": 3,
+      "hi": 3,
+      "reason": "vacant"
+    }
+  },
+  {
+    "id": "replay_w2",
+    "op": "replay_claim",
+    "data": {
+      "job": "change",
+      "partition": "west",
+      "offset": 2,
+      "member": "bo",
+      "generation": 2
+    }
+  },
+  {
+    "id": "replay_ack",
+    "op": "ack",
+    "data": {
+      "attempt": "replay_w2",
+      "member": "bo",
+      "generation": 2,
+      "hash": "f0d904322b4d26e7b3f0c03311b133b8ab95ce8ed0f281453db292d07f893ebf"
+    }
+  },
+  {
+    "id": "prune_routine",
+    "op": "evict",
+    "data": {
+      "partition": "west",
+      "offset": 4,
+      "hash": "e6c938113f7461bdf51558f6f030554f1bef062f688d2aa6e943ee73456bf59c"
+    }
+  },
+  {
+    "id": "check_ready",
+    "op": "checkpoint",
+    "data": {
+      "job": "change"
+    }
+  },
+  {
+    "id": "cut_cert",
+    "op": "certify",
+    "data": {
+      "checkpoint": "check_ready"
+    }
+  },
+  {
+    "id": "cut_apply",
+    "op": "promote",
+    "data": {
+      "certificate": "cut_cert",
+      "hash": "dcf22f5371a6d5f247ddddf9802e6402d563b54034b0ad95a91b9565ab4dae3f"
+    }
+  },
+  {
+    "id": "covered_repeat",
+    "op": "claim",
+    "data": {
+      "subscription": "alerts",
+      "partition": "west",
+      "offset": 1,
+      "member": "bo",
+      "generation": 3
+    }
+  }
+]

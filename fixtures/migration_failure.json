@@ -1,0 +1,28 @@
+[
+  {
+    "id": "reverse_cut",
+    "op": "open_migration",
+    "data": {
+      "subscription": "alerts",
+      "previous": 2,
+      "target": 1,
+      "scope": {
+        "west": {
+          "generation": 2,
+          "sealed": 4
+        },
+        "east": {
+          "generation": 1,
+          "sealed": 1
+        }
+      }
+    }
+  },
+  {
+    "id": "checkpoint_unknown",
+    "op": "checkpoint",
+    "data": {
+      "job": "missing"
+    }
+  }
+]
