@@ -13,9 +13,14 @@ class Stockroom:
             db.execute('CREATE TABLE IF NOT EXISTS stock (material TEXT PRIMARY KEY, count INTEGER NOT NULL)')
 
     def receive(self, material, count):
-        with closing(sqlite3.connect(self.path)) as db, db:
-            db.execute('INSERT INTO stock VALUES (?,?) ON CONFLICT(material) DO UPDATE SET count=count+excluded.count',
-                       (text(material), integer(count, 1)))
+        material, count = text(material), integer(count, 1)
+        with closing(sqlite3.connect(self.path, isolation_level=None)) as db:
+            db.execute('BEGIN IMMEDIATE')
+            with db:
+                db.execute('INSERT INTO stock VALUES (?,?) ON CONFLICT(material) '
+                           'DO UPDATE SET count=count+excluded.count', (material, count))
+                total = db.execute('SELECT count FROM stock WHERE material=?', (material,)).fetchone()[0]
+        return {'material': material, 'received': count, 'count': total}
 
     def contents(self):
         with closing(sqlite3.connect(self.path)) as db:
