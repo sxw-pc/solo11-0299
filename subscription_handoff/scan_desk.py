@@ -3,9 +3,10 @@
 import json
 import sqlite3
 from contextlib import closing
+from itertools import product
 
-from .engine import encode, integer, require, text
-from .plates import Plates
+from .engine import Refused, encode, require, text
+from .plates import Plates, check_aperture
 from .wire import unpack
 
 
@@ -18,10 +19,14 @@ class ScanDesk:
             db.execute('CREATE TABLE IF NOT EXISTS pickups (name TEXT PRIMARY KEY, receipt TEXT NOT NULL)')
 
     def set_aperture(self, scanner, mask):
-        require(integer(mask, 1) < 16, 'invalid_aperture')
+        mask = check_aperture(mask)
         with closing(sqlite3.connect(self.path)) as db, db:
             db.execute('INSERT INTO apertures VALUES (?,?) ON CONFLICT(name) DO UPDATE SET mask=excluded.mask',
                        (text(scanner), mask))
+
+    def apertures(self):
+        with closing(sqlite3.connect(self.path)) as db:
+            return dict(db.execute('SELECT name,mask FROM apertures ORDER BY name'))
 
     def scan(self, scanner, actual):
         with closing(sqlite3.connect(self.path)) as db:
@@ -48,3 +53,49 @@ class ScanDesk:
         with closing(sqlite3.connect(self.path)) as db:
             row = db.execute('SELECT receipt FROM pickups WHERE name=?', (text(pickup),)).fetchone()
         return None if row is None else json.loads(row[0])
+
+    def plan(self, requested):
+        """Choose one allowed pattern per requested plate, deliverable everywhere.
+
+        Pure rehearsal: nothing is embossed. Every registered read head must be
+        able to tell each requested plate apart from every existing plate and
+        from the rest of the batch. Raises plate_collision naming the read head
+        and the two plates when no combination of encodings works.
+        """
+        heads = self.apertures()
+        names = sorted(requested)
+        choices = []
+        for name in names:
+            options = requested[name]
+            require(isinstance(options, (list, tuple)) and bool(options), 'invalid_pattern_choices')
+            choices.append(list(options))
+        first = None
+        for combo in product(*choices):
+            batch = dict(zip(names, combo))
+            try:
+                self.plates.admit(batch, heads)
+            except Refused as error:
+                if error.code != 'plate_collision':
+                    raise
+                if first is None:
+                    first = error
+            else:
+                return batch
+        raise first
+
+    def deliver(self, batch, orders):
+        """Emboss a planned batch for real, then collect each work order.
+
+        The batch is admitted jointly with the existing plates before anything
+        is embossed; afterwards each (packet, scanner) order is collected by
+        presenting the plate named in its dispatch at the given read head.
+        """
+        batch = dict(batch)
+        self.plates.admit(batch, self.apertures())
+        for name in sorted(batch):
+            self.plates.emboss(name, batch[name])
+        receipts = []
+        for packet, scanner in orders:
+            order = unpack(packet)['dispatch']['payload']
+            receipts.append(self.collect(packet, scanner, order['plate']))
+        return {'embossed': batch, 'receipts': receipts}
